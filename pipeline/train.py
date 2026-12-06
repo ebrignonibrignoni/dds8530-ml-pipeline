@@ -36,9 +36,11 @@ def train(df: pd.DataFrame):
     tr, te = df[df.split == "train"], df[df.split == "test"]
     cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=SEED)
     cv_scores = {}
-    for name, m in candidates().items():
+    for name, m in candidates().items():  # each model is scored independently on the same training split and folds
+        t0 = time.perf_counter()
         s = cross_val_score(m, tr[FEATURES].to_numpy(), tr.species, cv=cv, scoring="f1_macro")
-        cv_scores[name] = {"mean_f1_macro": round(float(s.mean()), 4), "sd": round(float(s.std()), 4)}
+        cv_scores[name] = {"mean_f1_macro": round(float(s.mean()), 4), "sd": round(float(s.std()), 4),
+                           "cv_seconds": round(time.perf_counter() - t0, 3)}
     best = max((k for k in cv_scores if k != "majority_baseline"), key=lambda k: cv_scores[k]["mean_f1_macro"])
     model = candidates()[best]
     t = time.perf_counter()
@@ -56,6 +58,11 @@ def train(df: pd.DataFrame):
         "class_counts": df.species.value_counts().to_dict(),
     }
     model.feature_names_ = FEATURES
+    buf = io.BytesIO()
+    t = time.perf_counter()
+    for _ in range(100):
+        model.predict(te[FEATURES].to_numpy())
+    metrics["offline_predict_ms_per_batch"] = round((time.perf_counter() - t) * 10, 3)
     return model, metrics
 
 
