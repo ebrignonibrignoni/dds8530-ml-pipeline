@@ -134,7 +134,8 @@ def infra():
     job = {"Role": glue_role, "Command": {"Name": "pythonshell", "PythonVersion": "3.9",
                                           "ScriptLocation": f"s3://{proc}/scripts/glue_job.py"},
            "DefaultArguments": {"--PROCESSED_BUCKET": proc, "--CLEAN_KEY": CLEAN_KEY, "--FEATURES_KEY": FEATURES_KEY},
-           "MaxCapacity": 0.0625, "Timeout": 10, "MaxRetries": 0, "GlueVersion": "3.0"}
+           "MaxCapacity": 0.0625, "Timeout": 10, "MaxRetries": 0, "GlueVersion": "3.0",
+           "ExecutionProperty": {"MaxConcurrentRuns": 3}}
     try:
         glue.get_job(JobName=N["glue_job"])
         glue.update_job(JobName=N["glue_job"], JobUpdate=job)
@@ -174,6 +175,8 @@ def wait_etl(timeout=900):
     report = json.loads(s3.get_object(Bucket=proc, Key=CLEAN_KEY.replace(".csv", "_report.json"))["Body"].read())
     log(f"Lambda cleaning report: {report}")
     run_id = report.get("glue_job_run_id")
+    if not run_id:
+        sys.exit(f"the cleaning Lambda did not start Glue: {report.get('glue_start_error')}")
     log(f"waiting for Glue run {run_id} ...")
     while True:
         run = glue.get_job_run(JobName=N["glue_job"], RunId=run_id)["JobRun"]

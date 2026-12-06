@@ -82,11 +82,13 @@ def handler(event, context):
     rows, report = clean_rows(csv.DictReader(io.StringIO(body)))
     report["source"] = f"s3://{bucket}/{key}"
     s3.put_object(Bucket=OUT_BUCKET, Key=CLEAN_KEY, Body=to_csv(rows).encode(), ContentType="text/csv")
-    s3.put_object(Bucket=OUT_BUCKET, Key=CLEAN_KEY.replace(".csv", "_report.json"),
-                  Body=json.dumps(report, indent=2).encode(), ContentType="application/json")
     glue_job = os.environ.get("GLUE_JOB")
     if glue_job:  # automation: a new clean file starts the Glue feature job
-        run = boto3.client("glue").start_job_run(JobName=glue_job)
-        report["glue_job_run_id"] = run["JobRunId"]
+        try:
+            report["glue_job_run_id"] = boto3.client("glue").start_job_run(JobName=glue_job)["JobRunId"]
+        except Exception as e:  # recorded in the report instead of failing silently
+            report["glue_start_error"] = str(e)
+    s3.put_object(Bucket=OUT_BUCKET, Key=CLEAN_KEY.replace(".csv", "_report.json"),
+                  Body=json.dumps(report, indent=2).encode(), ContentType="application/json")
     print(json.dumps(report))
     return report
