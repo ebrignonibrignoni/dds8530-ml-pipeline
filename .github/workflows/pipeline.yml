@@ -28,13 +28,21 @@ jobs:
       - name: Unit tests and mocked-AWS deployment test (no account needed)
         run: python -m pytest -v tests/test_units.py tests/test_deploy_mock.py
 
-      - name: Configure AWS credentials
+      - name: Configure AWS credentials (trims stray spaces or line breaks from pasted keys)
         if: env.HAS_AWS == 'true'
-        uses: aws-actions/configure-aws-credentials@v4
-        with:
-          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-          aws-region: ${{ env.AWS_REGION }}
+        env:
+          KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          KEY_SECRET: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+        run: |
+          id=$(printf '%s' "$KEY_ID" | tr -d '[:space:]')
+          secret=$(printf '%s' "$KEY_SECRET" | tr -d '[:space:]')
+          echo "::add-mask::$id"
+          echo "::add-mask::$secret"
+          echo "AWS_ACCESS_KEY_ID=$id" >> "$GITHUB_ENV"
+          echo "AWS_SECRET_ACCESS_KEY=$secret" >> "$GITHUB_ENV"
+          echo "AWS_DEFAULT_REGION=$AWS_REGION" >> "$GITHUB_ENV"
+          echo "key id length ${#id} (expected 20), secret length ${#secret} (expected 40)"
+          AWS_ACCESS_KEY_ID=$id AWS_SECRET_ACCESS_KEY=$secret python -c "import boto3; print('signed in to account', boto3.client('sts', region_name='$AWS_REGION').get_caller_identity()['Account'][-4:].rjust(12, '*'))"
 
       - name: Teardown
         if: env.HAS_AWS == 'true' && github.event.inputs.action == 'teardown'
