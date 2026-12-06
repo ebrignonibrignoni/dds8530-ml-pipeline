@@ -34,8 +34,9 @@ jobs:
           KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
           KEY_SECRET: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
         run: |
-          id=$(printf '%s' "$KEY_ID" | tr -d '[:space:]')
-          secret=$(printf '%s' "$KEY_SECRET" | tr -d '[:space:]')
+          # keep only the key itself if a label such as "Access key" or "Show" was copied with it
+          id=$(printf '%s' "$KEY_ID" | tr -d '[:space:]' | grep -oE 'AKIA[A-Z0-9]{16}' | head -1)
+          secret=$(printf '%s' "$KEY_SECRET" | tr -d '[:space:]' | sed -E 's/(Secretaccesskey|Show|Hide)//g')
           echo "::add-mask::$id"
           echo "::add-mask::$secret"
           echo "AWS_ACCESS_KEY_ID=$id" >> "$GITHUB_ENV"
