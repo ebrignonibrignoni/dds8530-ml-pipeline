@@ -1,0 +1,100 @@
+{
+  "rows": 342,
+  "train_rows": 256,
+  "test_rows": 86,
+  "features": [
+    "bill_length_mm",
+    "bill_depth_mm",
+    "flipper_length_mm",
+    "body_mass_g",
+    "island_Biscoe",
+    "island_Dream",
+    "island_Torgersen",
+    "sex_FEMALE",
+    "sex_MALE",
+    "sex_UNKNOWN"
+  ],
+  "cv_f1_macro": {
+    "majority_baseline": {
+      "mean_f1_macro": 0.2041,
+      "sd": 0.0028,
+      "cv_seconds": 0.025
+    },
+    "logistic_regression": {
+      "mean_f1_macro": 0.995,
+      "sd": 0.01,
+      "cv_seconds": 0.033
+    },
+    "random_forest": {
+      "mean_f1_macro": 0.9903,
+      "sd": 0.0194,
+      "cv_seconds": 1.097
+    }
+  },
+  "selected_model": "logistic_regression",
+  "fit_seconds": 0.004,
+  "test_accuracy": 1.0,
+  "test_f1_macro": 1.0,
+  "labels": [
+    "Adelie",
+    "Chinstrap",
+    "Gentoo"
+  ],
+  "confusion_matrix": [
+    [
+      38,
+      0,
+      0
+    ],
+    [
+      0,
+      17,
+      0
+    ],
+    [
+      0,
+      0,
+      31
+    ]
+  ],
+  "classification_report": {
+    "Adelie": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 38.0
+    },
+    "Chinstrap": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 17.0
+    },
+    "Gentoo": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 31.0
+    },
+    "accuracy": 1.0,
+    "macro avg": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 86.0
+    },
+    "weighted avg": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 86.0
+    }
+  },
+  "class_counts": {
+    "Adelie": 151,
+    "Gentoo": 123,
+    "Chinstrap": 68
+  },
+  "offline_predict_ms_per_batch": 0.486,
+  "model_bytes": 2177
+}

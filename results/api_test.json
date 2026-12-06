@@ -1,0 +1,99 @@
+{
+  "shapes": {
+    "raw": [
+      344,
+      7
+    ],
+    "clean": [
+      342,
+      7
+    ],
+    "features": [
+      342,
+      12
+    ]
+  },
+  "first_request_ms": 9152,
+  "single_example": {
+    "request": {
+      "island": "Biscoe",
+      "sex": "MALE",
+      "bill_length_mm": 50.0,
+      "bill_depth_mm": 15.5,
+      "flipper_length_mm": 225,
+      "body_mass_g": 5500
+    },
+    "response": {
+      "predictions": [
+        {
+          "species": "Gentoo",
+          "probabilities": {
+            "Adelie": 0.0004,
+            "Chinstrap": 0.001,
+            "Gentoo": 0.9986
+          }
+        }
+      ],
+      "model": "models/penguin_classifier.pkl"
+    }
+  },
+  "batch": {
+    "records": 86,
+    "ms": 84,
+    "api_accuracy_on_test_split": 1.0,
+    "agreement_with_offline_model": 1.0
+  },
+  "invalid_inputs": {
+    "malformed JSON": {
+      "status": 400,
+      "body": {
+        "error": "body must be valid JSON"
+      }
+    },
+    "empty batch": {
+      "status": 400,
+      "body": {
+        "error": "send one record or 'instances' with 1 to 100 records"
+      }
+    },
+    "non-numeric value": {
+      "status": 400,
+      "body": {
+        "error": "invalid input",
+        "details": {
+          "0": [
+            "body_mass_g must be a number"
+          ]
+        }
+      }
+    },
+    "unknown island": {
+      "status": 400,
+      "body": {
+        "error": "invalid input",
+        "details": {
+          "0": [
+            "island must be one of ['Biscoe', 'Dream', 'Torgersen']"
+          ]
+        }
+      }
+    },
+    "out of range": {
+      "status": 400,
+      "body": {
+        "error": "invalid input",
+        "details": {
+          "0": [
+            "flipper_length_mm must be between 160 and 240"
+          ]
+        }
+      }
+    }
+  },
+  "warm_latency_ms": {
+    "n": 20,
+    "median": 61,
+    "p95": 68,
+    "max": 68
+  }
+}

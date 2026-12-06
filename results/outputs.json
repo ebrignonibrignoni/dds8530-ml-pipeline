@@ -1,0 +1,49 @@
+{
+  "account_region": "us-east-2",
+  "raw_bucket": "ely-ml-raw-<account-id>",
+  "processed_bucket": "ely-ml-processed-<account-id>",
+  "clean_function": "ely-ml-clean",
+  "predict_function": "ely-ml-predict",
+  "glue_job": "ely-ml-features",
+  "api": "ely-ml-api",
+  "lambda_role": "ely-ml-lambda-role",
+  "glue_role": "ely-ml-glue-role",
+  "layer": "ely-ml-sklearn",
+  "clean_function_arn": "arn:aws:lambda:us-east-2:<account-id>:function:ely-ml-clean",
+  "ingest": {
+    "rows": 344,
+    "columns": 7,
+    "bytes": 13478,
+    "sha256": "e07636bd8af74260099ea2f8678e2eabbf35def579940cc76f67061ee16c06c1",
+    "source": "https://raw.githubusercontent.com/mwaskom/seaborn-data/master/penguins.csv"
+  },
+  "ingest_time": 1796523849.6528459,
+  "clean_report": {
+    "rows_in": 344,
+    "missing_numeric_dropped": 2,
+    "sex_imputed_unknown": 9,
+    "out_of_range_dropped": 0,
+    "duplicates_dropped": 0,
+    "rows_out": 342,
+    "columns_out": 7,
+    "source": "s3://ely-ml-raw-<account-id>/raw/penguins.csv",
+    "glue_job_run_id": "jr_b272d28e7618eae5afc11f1493b9f3ca78039db7eeecc3a182c3ffc104902165"
+  },
+  "glue_run": {
+    "id": "jr_b272d28e7618eae5afc11f1493b9f3ca78039db7eeecc3a182c3ffc104902165",
+    "state": "SUCCEEDED",
+    "execution_seconds": 12,
+    "dpu": 0.0625
+  },
+  "features_summary": {
+    "rows": 342,
+    "columns": 12,
+    "train": 256,
+    "test": 86
+  },
+  "seconds_upload_to_clean_file": 6.8,
+  "api_url": "https://<api-id>.execute-api.us-east-2.amazonaws.com/predict",
+  "api_id": "<api-id>",
+  "predict_function_arn": "arn:aws:lambda:us-east-2:<account-id>:function:ely-ml-predict",
+  "layer_arn": "arn:aws:lambda:us-east-2:<account-id>:layer:ely-ml-sklearn:2"
+}
