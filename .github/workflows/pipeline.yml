@@ -1,0 +1,73 @@
+name: ML pipeline on AWS
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "deploy (build and test everything) or teardown (delete all AWS resources)"
+        type: choice
+        options: [deploy, teardown]
+        default: deploy
+
+env:
+  AWS_REGION: us-west-2
+  HAS_AWS: ${{ secrets.AWS_ACCESS_KEY_ID != '' }}
+
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"   # same Python as the Lambda runtime, so the pickled model loads there
+      - run: pip install -r requirements.txt
+      - name: Unit tests and mocked-AWS deployment test (no account needed)
+        run: python -m pytest -v tests/test_units.py tests/test_deploy_mock.py
+
+      - name: Configure AWS credentials
+        if: env.HAS_AWS == 'true'
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Teardown
+        if: env.HAS_AWS == 'true' && github.event.inputs.action == 'teardown'
+        run: python -m deploy.teardown
+
+      - name: 1. Infrastructure (S3, IAM roles, cleaning Lambda + S3 trigger, Glue job)
+        if: env.HAS_AWS == 'true' && github.event.inputs.action != 'teardown'
+        run: python -m deploy.deploy infra
+      - name: 2. Ingest the public dataset into S3 (starts Lambda, which starts Glue)
+        if: env.HAS_AWS == 'true' && github.event.inputs.action != 'teardown'
+        run: python -m scripts.ingest
+      - name: 3. Wait for Lambda cleaning and the Glue feature job
+        if: env.HAS_AWS == 'true' && github.event.inputs.action != 'teardown'
+        run: python -m deploy.deploy wait-etl
+      - name: 4. Train, serialize (.pkl) and upload the model
+        if: env.HAS_AWS == 'true' && github.event.inputs.action != 'teardown'
+        run: python -m pipeline.train
+      - name: 5. Build the scikit-learn Lambda layer
+        if: env.HAS_AWS == 'true' && github.event.inputs.action != 'teardown'
+        run: bash deploy/build_layer.sh
+      - name: 6. Deploy the prediction Lambda behind API Gateway
+        if: env.HAS_AWS == 'true' && github.event.inputs.action != 'teardown'
+        run: python -m deploy.deploy api
+      - name: 7. Live tests (S3 outputs, Glue run, API requests and validation)
+        if: env.HAS_AWS == 'true' && github.event.inputs.action != 'teardown'
+        run: sleep 5 && python -m pytest -v tests/test_pipeline.py
+      - name: Show results
+        if: always() && env.HAS_AWS == 'true' && github.event.inputs.action != 'teardown'
+        run: |
+          for f in results/outputs.json results/metrics.json results/api_test.json; do echo "--- $f"; cat "$f" || true; echo; done
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: pipeline-results
+          path: results/
+          if-no-files-found: ignore
