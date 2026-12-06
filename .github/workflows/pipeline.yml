@@ -12,7 +12,7 @@ on:
         default: deploy
 
 env:
-  AWS_REGION: us-west-2
+  AWS_REGION: us-east-2
   HAS_AWS: ${{ secrets.AWS_ACCESS_KEY_ID != '' }}
 
 jobs:

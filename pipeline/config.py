@@ -1,7 +1,7 @@
 """Shared settings. Names include the AWS account ID so S3 bucket names are globally unique."""
 import os
 
-REGION = os.environ.get("AWS_REGION", "us-west-2")
+REGION = os.environ.get("AWS_REGION", "us-east-2")
 PROJECT = "ely-ml"
 DATASET_URL = "https://raw.githubusercontent.com/mwaskom/seaborn-data/master/penguins.csv"
 RAW_KEY = "raw/penguins.csv"
