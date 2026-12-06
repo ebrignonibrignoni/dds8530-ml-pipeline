@@ -3,6 +3,7 @@ name: ML pipeline on AWS
 on:
   push:
     branches: [main]
+    paths-ignore: ["results/**", "docs/**", "README.md"]
   workflow_dispatch:
     inputs:
       action:
