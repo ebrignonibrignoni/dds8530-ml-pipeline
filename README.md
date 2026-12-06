@@ -2,9 +2,11 @@
 
 DDS-8530 Big Data Integration, Week 7. Author: C. Elizabeth Brignoni Brignoni.
 
+![Architecture](docs/architecture.png)
+
 An automated pipeline that ingests a public dataset into Amazon S3, cleans it with AWS Lambda, engineers features with an AWS Glue job, trains a scikit-learn classifier, stores the serialized model (.pkl) in S3, and serves predictions through a REST API (Amazon API Gateway + AWS Lambda). GitHub Actions deploys and tests the whole pipeline on every push.
 
-**Dataset:** Palmer Penguins (Gorman et al., 2014; Horst et al., 2020), 344 rows x 7 columns, read from the public seaborn-data repository. **Task:** classify species (Adelie, Chinstrap, Gentoo) from island, sex and four body measurements.
+**Dataset:** Palmer Penguins (Horst et al., 2022), 344 rows x 7 columns, read from the public seaborn-data repository. **Task:** classify species (Adelie, Chinstrap, Gentoo) from island, sex and four body measurements.
 
 ## Pipeline
 
@@ -44,8 +46,18 @@ curl -X POST "$API_URL" -H "Content-Type: application/json" \
 
 Send `{"instances": [ ... ]}` for up to 100 records. Invalid input returns HTTP 400 with the reason for each record.
 
+## Results (GitHub Actions run 47597954448, us-east-2)
+
+| Measure | Result |
+| --- | --- |
+| Rows x columns: raw / clean / features | 344 x 7 / 342 x 7 / 342 x 12 |
+| Upload to clean file (S3 event + Lambda) | 6.8 s |
+| Glue job (0.0625 DPU) | 12 s |
+| 5-fold CV macro F1: baseline / logistic regression / random forest | .204 / .995 / .990 (CV time 0.03 s / 0.03 s / 1.10 s) |
+| Test split (86 records), logistic regression | accuracy 1.00, macro F1 1.00 |
+| API: cold start / warm median / 86-record batch | 9,152 ms / 61 ms / 84 ms |
+| Tests | 9 offline + 11 live, all passed |
+
 ## Sources
 
-Gorman, K. B., Williams, T. D., & Fraser, W. R. (2014). Ecological sexual dimorphism and environmental variability within a community of Antarctic penguins (genus *Pygoscelis*). *PLOS ONE, 9*(3), e90081. https://doi.org/10.1371/journal.pone.0090081
-
-Horst, A. M., Hill, A. P., & Gorman, K. B. (2020). *palmerpenguins: Palmer Archipelago (Antarctica) penguin data* (R package). https://doi.org/10.5281/zenodo.3960218
+Horst, A. M., Hill, A. P., & Gorman, K. B. (2022). Palmer Archipelago penguins data in the palmerpenguins R package: An alternative to Anderson's irises. *The R Journal, 14*(1), 244-254. https://doi.org/10.32614/RJ-2022-020
