@@ -61,3 +61,7 @@ Send `{"instances": [ ... ]}` for up to 100 records. Invalid input returns HTTP 
 ## Sources
 
 Horst, A. M., Hill, A. P., & Gorman, K. B. (2022). Palmer Archipelago penguins data in the palmerpenguins R package: An alternative to Anderson's irises. *The R Journal, 14*(1), 244-254. https://doi.org/10.32614/RJ-2022-020
+
+## About the author
+
+C. Elizabeth Brignoni Brignoni, PhD student in Technology Management (Data Science Specialization) at National University and construction project manager with 12+ years in federal and commercial work. Portfolio: [c-elizabeth-brignoni.netlify.app](https://c-elizabeth-brignoni.netlify.app) | [LinkedIn](https://www.linkedin.com/in/c-brignoni-brignoni-47a58b246)
