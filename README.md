@@ -1,6 +1,17 @@
-# Data Integration Pipeline and Model Deployment on AWS
+# Serverless Machine Learning on AWS
 
-DDS-8530 Big Data Integration, Week 7. Author: C. Elizabeth Brignoni Brignoni.
+**Automated pipeline from raw data upload to a live prediction API, deployed by CI/CD on every push**
+
+![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white) ![AWS S3](https://img.shields.io/badge/AWS%20S3-569A31?style=flat-square&logo=amazons3&logoColor=white) ![AWS Lambda](https://img.shields.io/badge/AWS%20Lambda-FF9900?style=flat-square&logo=awslambda&logoColor=white) ![AWS Glue](https://img.shields.io/badge/AWS%20Glue-8C4FFF?style=flat-square) ![API Gateway](https://img.shields.io/badge/API%20Gateway-FF4F8B?style=flat-square&logo=amazonapigateway&logoColor=white) ![GitHub Actions](https://img.shields.io/badge/GitHub%20Actions-2088FF?style=flat-square&logo=githubactions&logoColor=white)
+
+**Business question:** how do you take a model from a notebook to a secure, repeatable, live service with no servers to manage?
+
+## At a glance
+
+- An upload to S3 triggers Lambda cleaning, which starts a Glue feature engineering job automatically
+- Compares models with 5-fold cross-validation and publishes the best one (**0.995 macro F1**) to S3
+- Serves predictions through API Gateway and Lambda, with encrypted, private buckets and least-privilege IAM roles
+- All infrastructure is code: one script deploys, one tears down, and GitHub Actions tests the live system end to end
 
 ![Architecture](docs/architecture.png)
 
@@ -61,6 +72,10 @@ Send `{"instances": [ ... ]}` for up to 100 records. Invalid input returns HTTP 
 ## Sources
 
 Horst, A. M., Hill, A. P., & Gorman, K. B. (2022). Palmer Archipelago penguins data in the palmerpenguins R package: An alternative to Anderson's irises. *The R Journal, 14*(1), 244-254. https://doi.org/10.32614/RJ-2022-020
+
+## Academic context
+
+Built by C. Elizabeth Brignoni Brignoni as part of doctoral coursework (DDS-8530 Big Data Integration, National University, PhD in Technology Management, Data Science Specialization).
 
 ## About the author
 
